@@ -433,22 +433,21 @@ generates arbitrary values of any supported type.
       xs <- Arbitrary.arbitrary[List[Int]]
     } yield xs.map(x => x*x)
 
-The `arbitrary` generator is the generator used by ScalaCheck when it
-generates values for property parameters. Most of the times, you have to supply
-the type of the value to `arbitrary`, like above, since Scala often can't infer
-the type automatically. You can use `arbitrary` for any type that has an
-implicit `Arbitrary` instance. As mentioned earlier, ScalaCheck has default
-support for common types, but it is also possible to define your own implicit
-`Arbitrary` instances for unsupported types. See the following implicit
-`Arbitrary` definition for integers, that comes from the ScalaCheck
-implementation.
+The `arbitrary` generator is the generator used by ScalaCheck when it generates
+values for property parameters. Most of the times, you have to supply the type
+of the value to `arbitrary`, like above, since Scala often can't infer the type
+automatically. You can use `arbitrary` for any type that has an implicit
+`Arbitrary` instance. As mentioned earlier, ScalaCheck has default support for
+common types, but it is also possible to define your own implicit `Arbitrary`
+instances for unsupported types. See the following implicit `Arbitrary`
+definition for booleans, that comes from the ScalaCheck implementation.
 
-    implicit def arbInt: Arbitrary[Int] = Arbitrary(Gen.sized (s => Gen.choose(-s,s)))
+    implicit lazy val arbBool: Arbitrary[Boolean] = Arbitrary(oneOf(true, false))
 
-To get support for your own type `T` you need to define an implicit method that
-returns an instance of `Arbitrary[T]`. Use the factory method `Arbitrary(...)`
-to create the `Arbitrary` instance. This method takes one parameter of type
-`Gen[T]` and returns an instance of `Arbitrary[T]`.
+To get support for your own type `T` you need to define an implicit `def` or
+`val` of type `Arbitrary[T]`. Use the factory method `Arbitrary(...)` to create
+the `Arbitrary` instance. This method takes one parameter of type `Gen[T]` and
+returns an instance of `Arbitrary[T]`.
 
 Now, lets say you have a custom type `Tree[T]` that you want to use as a
 parameter in your properties:
