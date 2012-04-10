@@ -1,41 +1,53 @@
-!ScalaCheck is a tool for testing Scala and Java programs, based on property
+ScalaCheck is a tool for testing Scala and Java programs, based on property
 specifications and automatic test data generation. The basic idea is that you
 define a property that specifies the behaviour of a method or some unit of
-code, and !ScalaCheck checks that the property holds. All test data are
+code, and ScalaCheck checks that the property holds. All test data are
 generated automatically in a random fashion, so you don't have to worry about
 any missed cases.
 
 ## A quick example
 
-Fire up the Scala interpreter, with !ScalaCheck in the classpath.
-    > scala -cp scalacheck-1.7.jar
+Fire up the Scala interpreter, with ScalaCheck in the classpath.
+
+    $ scala -cp scalacheck-1.7.jar
+
 Import the `forAll` method, which creates universally quantified properties. We
 will dig into the different property methods later on, but `forAll` is probably
 the one you will use the most. Note that it was called `property` in earlier
-versions (pre 1.6) of !ScalaCheck. `property` is now a deprecated method, since
+versions (pre 1.6) of ScalaCheck. `property` is now a deprecated method, since
 `forAll` is a much better name.
+
     scala> import org.scalacheck.Prop.forAll
+
 Define a property.
+
     scala> val propConcatLists = forAll { (l1: List[Int], l2: List[Int]) =>
       l1.size + l2.size == (l1 ::: l2).size }
+
 Check the property!
+
     scala> propConcatLists.check
     + OK, passed 100 tests.
+
 OK, that seemed alright. Now define another property.
+
     scala> val propSqrt = forAll { (n: Int) => scala.Math.sqrt(n*n) == n }
+
 Check it!
+
     scala> propSqrt.check
     ! Falsified after 1 passed tests:
     > -1
+
 Not surprisingly, the property doesn't hold. The argument `-1` falsifies it.
 
 ## Concepts
 
 ### Properties
 
-A *property* is the testable unit in !ScalaCheck, and is represented by the
+A *property* is the testable unit in ScalaCheck, and is represented by the
 `org.scalacheck.Prop` class. There are several ways to create properties in
-!ScalaCheck, one of them is to use the `org.scalacheck.Prop.forAll` method
+ScalaCheck, one of them is to use the `org.scalacheck.Prop.forAll` method
 like in the example above. That method creates universally quantified properties
 directly, but it is also possible to create new properties by combining other
 properties, or to use any of the specialised methods in the `org.scalacheck.Prop`
@@ -48,7 +60,7 @@ quantified properties. `forAll` takes a function as parameter, and creates a
 property out of it that can be tested with the `check` method.  The function
 should return `Boolean` or another property, and can take parameters of any
 types, as long as there exist implicit `Arbitrary` instances for the types. By
-default, !ScalaCheck has instances for common types like `Int`, `String`,
+default, ScalaCheck has instances for common types like `Int`, `String`,
 `List`, etc, but it is also possible to define your own `Arbitrary` instances.
 This will be described in a later section.
 
@@ -56,14 +68,14 @@ Here are some examples of properties defined with help of the
 `org.scalacheck.Prop.forAll` method.
 
     import org.scalacheck.Prop.forAll
-    
+
     val propReverseList = forAll { l: List[String] => l.reverse.reverse == l }
-    
+
     val propConcatString = forAll { (s1: String, s2: String) =>
       (s1 + s2).endsWith(s2)
     }
 
-When you run `check` on the properties, !ScalaCheck generates random
+When you run `check` on the properties, ScalaCheck generates random
 instances of the function parameters and evaluates the results, reporting any
 failing cases.
 
@@ -71,9 +83,9 @@ You can also give `forAll` a specific data generator. See the following
 example:
 
     import org.scalacheck._
-    
+
     val smallInteger = Gen.choose(0,100)
-    
+
     val propSmallInteger = Prop.forAll(smallInteger)(n => n >= 0 && n <= 100)
 
 `smallInteger` defines a *generator* that generates integers between 0 and 100,
@@ -86,31 +98,31 @@ that should be used, and not rely on a default generator for the given type.
 
 **Conditional Properties**
 
-Sometimes, a specification takes the form of an implication. In !ScalaCheck,
+Sometimes, a specification takes the form of an implication. In ScalaCheck,
 you can use the implication operator `==>`:
 
     import org.scalacheck.Prop._
-    
+
     val propMakeList = forAll { n: Int =>
       (n >= 0 && n < 10000) ==> (List.make(n, "").length == n)
     }
 
-Now !ScalaCheck will only care for the cases when `n` is not negative. We
+Now ScalaCheck will only care for the cases when `n` is not negative. We
 also filter out large numbers, since we don't want to generate huge lists.
 
 If the implication operator is given a condition that is hard or impossible to
-fulfill, !ScalaCheck might not find enough passing test cases to state that the
+fulfill, ScalaCheck might not find enough passing test cases to state that the
 property holds. In the following trivial example, all cases where `n` is
 non-zero will be thrown away:
 
     scala> import org.scalacheck.Prop._
-    
+
     scala> val propTrivial = forAll( (n: Int) => (n == 0) ==> (n == 0) )
-    
+
     scala> propTrivial.check
     ! Gave up after only 4 passed tests. 500 tests were discarded.
 
-It is possible to tell !ScalaCheck to try harder when it generates test cases,
+It is possible to tell ScalaCheck to try harder when it generates test cases,
 but generally you should try to refactor your property specification instead of
 generating more test cases, if you get this scenario.
 
@@ -125,17 +137,17 @@ will be described in more detail.
 A third way of creating properties, is to combine existing properties into new ones.
 
     val p1 = forAll(...)
-    
+
     val p2 = forAll(...)
-    
+
     val p3 = p1 && p2
-    
+
     val p4 = p1 || p2
-    
+
     val p5 = p1 == p2
-    
+
     val p6 = all(p1, p2) // same as p1 && p2
-    
+
     val p7 = atLeastOne(p1, p2) // same as p1 || p2
 
 Here, `p3` will hold if and only if both `p1` and `p2` hold, `p4` will hold if
@@ -146,27 +158,27 @@ holds and vice versa.
 **Grouping properties**
 
 Often you want to specify several related properties, perhaps for all methods
-in a class. !ScalaCheck provides a simple way of doing this, through the
+in a class. ScalaCheck provides a simple way of doing this, through the
 `Properties` trait. Look at the following specifications of some of the
 methods in the `java.util.String` class:
 
     import org.scalacheck._
-    
+
     object StringSpecification extends Properties("String") {
       import Prop.forAll
-    
+
       property("startsWith") = forAll { (a: String, b: String) =>
         (a+b).startsWith(a)
       }
-    
+
       property("endsWith") = forAll { (a: String, b: String) =>
         (a+b).endsWith(b)
       }
-    
+
       property("substring") = forAll { (a: String, b: String) =>
         (a+b).substring(a.length) == b
       }
-    
+
       property("substring") = forAll { (a: String, b: String, c: String) =>
         (a+b+c).substring(a.length, a.length+b.length) == b
       }
@@ -177,7 +189,7 @@ execution of the property tests. Compile and run the tests in the
 following way:
 
     $ scalac -cp ScalaCheck-1.6.jar StringSpecification.scala
-    
+
     $ scala -cp ScalaCheck-1.6.jar:. StringSpecification
     + String.startsWith: OK, passed 100 tests.
     + String.endsWith: OK, passed 100 tests.
@@ -205,7 +217,7 @@ that consists of all the property collections of your individual classes:
 
 Sometimes it can be difficult to decide exactly what is wrong when a property
 fails, especially if the property is complex, with many conditions. In such
-cases, you can label the different parts of the property, so !ScalaCheck can
+cases, you can label the different parts of the property, so ScalaCheck can
 tell you exactly what part is failing. Look at the following example, where
 the different conditions of the property have been labeled differently:
 
@@ -221,7 +233,7 @@ check the property:
 
     scala> def myMagicFunction(n: Int, m: Int) = n + m
     myMagicFunction: (Int,Int)Int
-    
+
     scala> complexProp.check
     ! Falsified after 0 passed tests.
     > Label of failing property: "result not sum"
@@ -239,7 +251,7 @@ It is also possible to write the label before the conditions like this:
 
 The labeling operator can also be used to inspect intermediate values
 used in the properties, which can be very useful when trying to understand
-why a property fails. !ScalaCheck always presents the generated property
+why a property fails. ScalaCheck always presents the generated property
 arguments (`ARG_0`, `ARG_1`, etc), but sometimes you need to quickly see
 the value of an intermediate calculation. See the following example, which
 tries to specify multiplication in a somewhat naive way:
@@ -259,7 +271,7 @@ of using the `&&` operator the conditions are combined in an equivalent
 way by using the `Prop.all` method. The implication operators are used to
 protect us from zero-divisions. A fifth label is added to the combined
 property to record the result of the multiplication. When we check the
-property, !ScalaCheck tells us the following:
+property, ScalaCheck tells us the following:
 
     scala> propMul.check
     ! Falsified after 0 passed tests.
@@ -270,13 +282,13 @@ property, !ScalaCheck tells us the following:
     > ARG_1: "0"
 
 As you can see, you can add as many labels as you want to your property,
-!ScalaCheck will present them all if the property fails.
+ScalaCheck will present them all if the property fails.
 
 ### Generators
 
-Generators are responsible for generating test data in !ScalaCheck, and are
+Generators are responsible for generating test data in ScalaCheck, and are
 represented by the `org.scalacheck.Gen` class. You need to know how to use this
-class if you want !ScalaCheck to generate data of types that are not supported
+class if you want ScalaCheck to generate data of types that are not supported
 by default, or if you want to use the `forAll` method mentioned above, to state
 properties about a specific subset of a type. In the `Gen` object, there exists
 several methods for creating new and modifying existing generators. We will
@@ -284,7 +296,8 @@ show how to use some of them in this sections. For a more complete reference of
 what is available, please see the API scaladoc.
 
 A generator can be seen simply as a function that takes some generation
-parameters, and (maybe) returns a generated value. That is, the type `Gen[may be thought of as a function of type `Gen.Params => Option[T](T]`)`. However, the
+parameters, and (maybe) returns a generated value. That is, the type `Gen[T]`
+may be thought of as a function of type `Gen.Params => Option[T]`. However, the
 `Gen` class contains additional methods to make it possible to map generators,
 use them in for-comprehensions and so on. Conceptually, though, you should
 think of generators simply as functions, and the combinators in the `Gen`
@@ -306,7 +319,7 @@ You can create generators that picks one value out of a selection of values.
 The following generator generates a vowel:
 
     val vowel = Gen.oneOf('A', 'E', 'I', 'O', 'U', 'Y')
-    
+
     val vowel: Gen[Char] = 'A' | 'E' | 'I' | 'O' | 'U' | 'Y'
 
 The `oneOf` method creates a generator that randomly picks one of its
@@ -329,24 +342,25 @@ of the values generated will be E:s, and 1/14 of them will be Y:s.
 
 **Generating Case Classes**
 
-It is very simple to generate random instances of case classes in !ScalaCheck. Consider the following example where a binary integer tree is generated:
+It is very simple to generate random instances of case classes in ScalaCheck.
+Consider the following example where a binary integer tree is generated:
 
     sealed abstract class Tree
     case class Node(left: Tree, rigt: Tree, v: Int) extends Tree
     case object Leaf extends Tree
-    
+
     import org.scalacheck._
     import Gen._
     import Arbitrary.arbitrary
-    
+
     val genLeaf = value(Leaf)
-    
+
     val genNode = for {
       v <- arbitrary[Int]
       left <- genTree
       right <- genTree
     } yield Node(left, right, v)
-    
+
     def genTree: Gen[Tree] = oneOf(genLeaf, genNode)
 
 We can now generate a sample tree:
@@ -356,9 +370,10 @@ We can now generate a sample tree:
 
 **Sized Generators**
 
-When !ScalaCheck uses a generator to generate a value, it feeds it with some
+When ScalaCheck uses a generator to generate a value, it feeds it with some
 parameters. One of the parameters the generator is given, is a *size* value,
-which some generators use to generate their values. If you want to use the size parameter in your own generator, you can use the `Gen.sized` method:
+which some generators use to generate their values. If you want to use the size
+parameter in your own generator, you can use the `Gen.sized` method:
 
     def matrix[T](g: Gen[T]): Gen[Seq[Seq[T]]] = Gen.sized { size =>
       val side = scala.math.sqrt(size).asInstanceOf[Int]
@@ -378,7 +393,7 @@ way:
     val smallEvenInteger = Gen.choose(0,200) suchThat (_ % 2 == 0)
 
 Conditional generators works just like conditional properties, in the sense
-that if the condition is too hard, !ScalaCheck might not be able to generate
+that if the condition is too hard, ScalaCheck might not be able to generate
 enough values, and it might report a property test as undecided. The
 `smallEvenInteger` definition is probably OK, since it will only throw away
 half of the generated numbers, but one have to be careful when using the
@@ -387,12 +402,14 @@ half of the generated numbers, but one have to be careful when using the
 **Generating Containers**
 
 There is a special generator, `Gen.containerOf`, that generates containers such
-as lists and arrays. They take another generator as argument, that is responsible for generating the individual items. You can use it in the following way:
+as lists and arrays. They take another generator as argument, that is
+responsible for generating the individual items. You can use it in the
+following way:
 
     val genIntList      = Gen.containerOf[List,Int](Gen.oneOf(1, 3, 5)
-    
+
     val genStringStream = Gen.containerOf[Stream,String](Gen.alphaStr)
-    
+
     val genBoolArray    = Gen.containerOf[Array,Boolean](true)
 
 By default, ScalaCheck supports generation of `List`, `Stream`, `Set`, `Array`,
@@ -409,58 +426,63 @@ There is a special generator, `org.scalacheck.Arbitrary.arbitrary`, which
 generates arbitrary values of any supported type.
 
     val evenInteger = Arbitrary.arbitrary[Int] suchThat (_ % 2 == 0)
-    
+
     val squares = for {
       xs <- Arbitrary.arbitrary[List[Int]]
     } yield xs.map(x => x*x)
 
-The `arbitrary` generator is the generator used by !ScalaCheck when it
+The `arbitrary` generator is the generator used by ScalaCheck when it
 generates values for property parameters. Most of the times, you have to supply
 the type of the value to `arbitrary`, like above, since Scala often can't infer
 the type automatically. You can use `arbitrary` for any type that has an
-implicit `Arbitrary` instance. As mentioned earlier, !ScalaCheck has default
+implicit `Arbitrary` instance. As mentioned earlier, ScalaCheck has default
 support for common types, but it is also possible to define your own implicit
 `Arbitrary` instances for unsupported types. See the following implicit
-`Arbitrary` definition for integers, that comes from the !ScalaCheck
+`Arbitrary` definition for integers, that comes from the ScalaCheck
 implementation.
 
     implicit def arbInt: Arbitrary[Int] = Arbitrary(Gen.sized (s => Gen.choose(-s,s)))
 
 To get support for your own type `T` you need to define an implicit method that
-returns an instance of `Arbitrary[Use the factory method `Arbitrary(...)`
+returns an instance of `Arbitrary[T]`. Use the factory method `Arbitrary(...)`
 to create the `Arbitrary` instance. This method takes one parameter of type
-`Gen[T](T]`.)` and returns an instance of `Arbitrary[Now, lets say you have a custom type `Tree[T](T]`.)` that you want to use as a
+`Gen[T]` and returns an instance of `Arbitrary[T]`.
+
+Now, lets say you have a custom type `Tree[T]` that you want to use as a
 parameter in your properties:
 
     abstract sealed class Tree[T] {
       def merge(t: Tree[T]) = Internal(List(this, t))
-    
+
       def size: Int = this match {
         case Leaf(_) => 1
         case Internal(children) => (children :\ 0) (_.size + _)
       }
     }
-    
+
     case class Internal[T](children: Seq[Tree[T]]) extends Tree[T]
-    
+
     case class Leaf[T](elem: T) extends Tree[T]
 
-When you specify an implicit generator for your type `Tree[you also have
+
+When you specify an implicit generator for your type `Tree[T]`, you also have
 to assume that there exists a implicit generator for the type `T`. You do this
-by specifying an implicit parameter of type `Arbitrary[T](T]`,)`, so you can use the
-generator `arbitrary[    implicit def arbTree[T](implicit a: Arbitrary[T]): Arbitrary[Tree[T]] =
+by specifying an implicit parameter of type `Arbitrary[T]`, so you can use the
+generator `arbitrary[T]`.
+
+    implicit def arbTree[T](implicit a: Arbitrary[T]): Arbitrary[Tree[T]] =
       Arbitrary {
         val genLeaf = for(e <- Arbitrary.arbitrary[T]) yield Leaf(e)
-    
+
         def genInternal(sz: Int): Gen[Tree[T]] = for {
           n <- Gen.choose(sz/3, sz/2)
           c <- Gen.vectorOf(n, sizedTree(sz/2))
         } yield Internal(c)
-    
+
         def sizedTree(sz: Int) =
           if(sz <= 0) genLeaf
           else Gen.frequency((1, genLeaf), (3, genInternal(sz)))
-    
+
         Gen.sized(sz => sizedTree(sz))
       }
 
@@ -479,7 +501,7 @@ of cases, not just trivial ones.
 
 For example, you might have a method that operates on lists, and which behaves
 behaves differently if the list is sorted or not. Then it is crucial to know if
-!ScalaCheck tests the method with both sorted and unsorted lists. Let us first
+ScalaCheck tests the method with both sorted and unsorted lists. Let us first
 define an `ordered` method to help us state the property.
 
     def ordered(l: List[Int]) = l == l.sort(_ > _)
@@ -490,7 +512,7 @@ this example, we just state that a double reverse should return the original
 list.
 
     import org.scalacheck.Prop._
-    
+
     val myProp = forAll { l: List[Int] =>
       classify(ordered(l), "ordered") {
         classify(l.length > 5, "large", "small") {
@@ -499,7 +521,7 @@ list.
       }
     }
 
-Check the property, and watch the statistics printed by !ScalaCheck:
+Check the property, and watch the statistics printed by ScalaCheck:
 
     scala> myProp.check
     + OK, passed 100 tests.
@@ -508,7 +530,7 @@ Check the property, and watch the statistics printed by !ScalaCheck:
     16% small, ordered
     6% small
 
-Here !ScalaCheck tells us that the property hasn't been tested with any large
+Here ScalaCheck tells us that the property hasn't been tested with any large
 and ordered list (which is no surprise, since the lists are randomised).
 Maybe we need to use a special generator that generates also large ordered
 lists, if that is important for testing our method thoroughly. In this
@@ -516,7 +538,7 @@ particular case it doesn't matter, since the implementation of `reverse`
 probably doesn't care about wether the list is sorted or not.
 
 We can also collect data directly, using the `Prop.collect` method. In this
-dummy property we just want to see if !ScalaCheck distributes the generated
+dummy property we just want to see if ScalaCheck distributes the generated
 data evenly:
 
     val dummyProp = forAll(Gen.choose(1,10)) { n =>
@@ -524,7 +546,7 @@ data evenly:
         n == n
       }
     }
-    
+
     scala> dummyProp.check
     + OK, passed 100 tests.
     > Collected test data:
@@ -549,7 +571,7 @@ As we've seen, we can test or properties or property collections by using the
 `org.scalacheck.Test.check` (or `Test.checkProperties`, for property
 collections).
 
-The `Test` module is responsible for all test execution in !ScalaCheck. It will
+The `Test` module is responsible for all test execution in ScalaCheck. It will
 generate the arguments and evaluate the properties, repeatedly with larger and
 larger test data (by increasing the _size_ parameter used by the generators).
 If it doesn't manage to find a failing test case after a certain number of
@@ -560,7 +582,7 @@ The `check` method looks like this:
 
 `Test.Params` is a class that encapsulates testing parameters such as the
 number of times a property should be tested, the size bounds of the test data,
-and how many times !ScalaCheck should try if it fails to generate arguments. You there are also field for callbacks in the `Params` record, if you need to get feedback from the test runner programmatically.
+and how many times ScalaCheck should try if it fails to generate arguments. You there are also field for callbacks in the `Params` record, if you need to get feedback from the test runner programmatically.
 
 The `check` method returns an instance of `Test.Result` which encapsulates
 the result and some statistics of the property test. `Test.Result.status` is of
@@ -569,22 +591,22 @@ the type `Test.Status` and can have the following values:
       /** ScalaCheck found enough cases for which the property holds, so the
        *  property is considered correct. (It is not proved correct, though). */
       case object Passed extends Status
-    
+
       /** ScalaCheck managed to prove the property correct */
       sealed case class Proved(args: List[Arg]) extends Status
-    
+
       /** The property was proved wrong with the given concrete arguments.  */
       sealed case class Failed(args: List[Arg], label: String) extends Status
-    
+
       /** The property test was exhausted, it wasn't possible to generate enough
        *  concrete arguments satisfying the preconditions to get enough passing
        *  property evaluations. */
       case object Exhausted extends Status
-    
+
       /** An exception was raised when trying to evaluate the property with the
        *  given concrete arguments. */
       sealed case class PropException(args: List[Arg], e: Throwable, label: String) extends Status
-    
+
       /** An exception was raised when trying to generate concrete arguments
        *  for evaluating the property. */
       sealed case class GenException(e: Throwable) extends Status
@@ -592,15 +614,33 @@ the type `Test.Status` and can have the following values:
 The `checkProperties` returns test statistics for each property in the tested
 property collection, as a list. See the API documentation for more details.
 
-It is also possible to test your properties from the command line. Each property and property collection actually has a main method that can parse the test parameters given to it. If you provide the argument `-h`, you will get a list of possible arguments:
+It is also possible to test your properties from the command line. Each
+property and property collection actually has a main method that can parse the
+test parameters given to it. If you provide the argument `-h`, you will get a
+list of possible arguments:
 
-f6b84c10ab65a9e2d1141561f6312e4b
+    $ scala -cp scalacheck.jar MyProp -h
+    Incorrect options:
+    [1.1] failure: option name expected
+    
+    -h
+    ^
+    
+    Available options:
+      -maxSize, -x: Maximum data generation size
+      -maxDiscardedTests, -d: Number of tests that can be discarded before ScalaCheck stops testing a property
+      -verbosity, -v: Verbosity level
+      -workers, -w: Number of threads to execute in parallel for testing
+      -minSuccessfulTests, -s: Number of tests that must succeed in order to pass a property
+      -minSize, -n: Minimum data generation size
 
-These command line arguments can also be used in SBT to tweak !ScalaCheck's testing parameters when you run !ScalaCheck tests through SBT. See SBT's documentation for info on how to provide the arguments.
+These command line arguments can also be used in SBT to tweak ScalaCheck's
+testing parameters when you run ScalaCheck tests through SBT. See SBT's
+documentation for info on how to provide the arguments.
 
 ### Test Case Minimisation
 
-One interesting feature of !ScalaCheck is that if it finds an argument that
+One interesting feature of ScalaCheck is that if it finds an argument that
 falsifies a property, it tries to _minimise_ that argument before it is
 reported. This is done automatically when you use the `Prop.property` and
 `Prop.forAll` methods to create properties, but not if you use
@@ -610,11 +650,11 @@ is of course not true, but we want to see the test case minimisation in action!
 
     import org.scalacheck.Arbitrary.arbitrary
     import org.scalacheck.Prop.{forAll, forAllNoShrink}
-    
+
     val p1 = forAllNoShrink(arbitrary[List[Int]])(l => l == l.removeDuplicates)
-    
+
     val p2 = forAll(arbitrary[List[Int]])(l => l == l.removeDuplicates)
-    
+
     val p3 = forAll( (l: List[Int]) => l == l.removeDuplicates )
 
 Now, run the tests:
@@ -622,16 +662,16 @@ Now, run the tests:
     scala> p1.check
     ! Falsified after 11 passed tests:
     > ARG_0 = "List(8, 0, -1, -3, -8, 8, 2, -10, 9, 1, -8)"
-    
+
     scala> p2.check
     ! Falsified after 4 passed tests:
     > ARG_0 = "List(-1, -1)" (2 shrinks)
-    
+
     scala> p3.check
     ! Falsified after 7 passed tests:
     > ARG_0 = "List(-5, -5)" (3 shrinks)
 
-In all cases, !ScalaCheck found a list with duplicate elements that falsified
+In all cases, ScalaCheck found a list with duplicate elements that falsified
 the property. However, in the two second cases the list was shrunk into a list
 with just two identical elements in it, which is the minimal failing test case
 for the given property. Clearly, it's much easier to find a bug if you are
@@ -644,7 +684,7 @@ method that returns a `Shrink[T](T]`.)` instance. This is done by using the
 returns an instance of `Shrink[T]`. In turn, the function should take a value
 of the given type `T`, and return a `Stream` of shrank variants of the given
 value. As an example, look at the implicit `Shrink` instance for a tuple as it
-is defined in !ScalaCheck:
+is defined in ScalaCheck:
 
     /** Shrink instance of 2-tuple */
     implicit def shrinkTuple2[T1,T2](implicit s1: Shrink[T1], s2: Shrink[T2]
@@ -655,12 +695,12 @@ is defined in !ScalaCheck:
 
 When implementing a shrinking method, one has to be careful to only returned
 *smaller* variants of the value, since the shrinking algorithm otherwise could
-loop. !ScalaCheck has implicit shrinking methods commons types such as integers
+loop. ScalaCheck has implicit shrinking methods commons types such as integers
 and lists.
 
 ### Stateful Testing
 
-We have described how !ScalaCheck can be used to state properties about
+We have described how ScalaCheck can be used to state properties about
 isolated parts - units - of your code (usually methods), and how such
 properties can be tested in an automated fashion. However, sometimes you want
 to not only specify how a method should behave on its own, but also how a
@@ -673,10 +713,10 @@ requirements such as that the user has to enter the correct PIN code before any
 money could be withdrawn, or that entering an erronous PIN code three times
 would make the machine confiscate the credit card.
 
-Formalising such command sequences using !ScalaCheck's property combinators is
+Formalising such command sequences using ScalaCheck's property combinators is
 a bit tricky. Instead, there is a small library in `org.scalacheck.Commands`
 for modelling commands and specifying conditions about them, which can then be
-used just as ordinary !ScalaCheck properties, and tested with the
+used just as ordinary ScalaCheck properties, and tested with the
 `org.scalacheck.Test` module.
 
 Let us now assume we want to test the following trivial counter class:
@@ -694,24 +734,24 @@ trait. See the comments in the code below for explanations on how `Commands`
 should be used:
 
     object CounterSpecification extends Commands {
-    
+
       // This is our system under test. All commands run against this instance.
       val counter = new Counter
-    
+
       // This is our state type that encodes the abstract state. The abstract state
       // should model all the features we need from the real state, the system
       // under test. We should leave out all details that aren't needed for
       // specifying our pre- and postconditions. The state type must be called
       // State and be immutable.
       case class State(n: Int)
-    
+
       // initialState should reset the system under test to a well defined
       // initial state, and return the abstract version of that state.
       def initialState() = {
         counter.reset
         State(counter.get)
       }
-    
+
       // We define our commands as subtypes of the traits Command or SetCommand.
       // Each command must have a run method and a method that returns the new
       // abstract state, as it should look after the command has been run.
@@ -719,11 +759,11 @@ should be used:
       // abstract state must look if the command should be allowed to run.
       // Finally, we can also define a postcondition which verifies that the
       // system under test is in a correct state after the command exectution.
-    
+
       case object Inc extends Command {
         def run(s: State) = counter.inc
         def nextState(s: State) = State(s.n + 1)
-    
+
         // if we want to define a precondition, we add a function that
         // takes the current abstract state as parameter and returns a boolean
         // that says if the precondition is fulfilled or not. In this case, we
@@ -731,16 +771,16 @@ should be used:
         // we could have skipped adding the precondition at all.
         preConditions += (s => true)
       }
-    
+
       case object Dec extends Command {
         def run(s: State) = counter.dec
         def nextState(s: State) = State(s.n - 1)
       }
-    
+
       case object Get extends Command {
         def run(s: State) = counter.get
         def nextState(s: State) = s
-    
+
         // when we define a postcondition, we add a function that
         // takes three parameters, s0, s1 and r. s0 is the abstract state before
         // the command was run, s1 is the state after the command was run
@@ -752,7 +792,7 @@ should be used:
           case _ => false
         }
       }
-    
+
       // This is our command generator. Given an abstract state, the generator
       // should return a command that is allowed to run in that state. Note that
       // it is still neccessary to define preconditions on the commands if there
@@ -762,7 +802,7 @@ should be used:
       // your command generator according to the state, or do other calculations
       // based on the state.
       def genCommand(s: State): Gen[Command] = Gen.oneOf(Inc, Dec)
-    
+
     }
 
 Now we can test our `Counter` implementation. The `Commands` trait extends
@@ -781,6 +821,7 @@ OK, our implementation seems to work. But let us introduce a bug:
       def get = n
       def reset = n = 0
     }
+
 Lets test it again:
 
     scala> CounterSpecification.check
@@ -790,7 +831,7 @@ Lets test it again:
       nc, Dec, Inc, Inc, Inc, Get, Dec, Inc, Inc, Inc, Dec, Dec, Inc, Get, Dec,
        Dec, Get, Inc, Dec, Get, Get, Inc, Inc, Inc, Get)
 
-!ScalaCheck found a failing command sequence (after testing 25 good ones), and
+ScalaCheck found a failing command sequence (after testing 25 good ones), and
 then shrank it down. The resulting command sequence is indeed the minimal
 failing one! There is no other less complex command sequence that could have
 discovered the bug. This is a very powerful feature when testing complicated
