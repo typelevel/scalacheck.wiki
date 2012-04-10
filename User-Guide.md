@@ -1,3 +1,5 @@
+## What is ScalaCheck?
+
 ScalaCheck is a tool for testing Scala and Java programs, based on property
 specifications and automatic test data generation. The basic idea is that you
 define a property that specifies the behaviour of a method or some unit of
@@ -9,7 +11,7 @@ any missed cases.
 
 Fire up the Scala interpreter, with ScalaCheck in the classpath.
 
-    $ scala -cp scalacheck-1.7.jar
+    $ scala -cp scalacheck.jar
 
 Import the `forAll` method, which creates universally quantified properties. We
 will dig into the different property methods later on, but `forAll` is probably
@@ -188,9 +190,9 @@ The `Properties` class contains a `main` method that can be used for simple
 execution of the property tests. Compile and run the tests in the
 following way:
 
-    $ scalac -cp ScalaCheck-1.6.jar StringSpecification.scala
+    $ scalac -cp scalacheck.jar StringSpecification.scala
 
-    $ scala -cp ScalaCheck-1.6.jar:. StringSpecification
+    $ scala -cp scalacheck.jar:. StringSpecification
     + String.startsWith: OK, passed 100 tests.
     + String.endsWith: OK, passed 100 tests.
     + String.substring: OK, passed 100 tests.
