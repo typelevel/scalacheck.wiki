@@ -15,9 +15,7 @@ Fire up the Scala interpreter, with ScalaCheck in the classpath.
 
 Import the `forAll` method, which creates universally quantified properties. We
 will dig into the different property methods later on, but `forAll` is probably
-the one you will use the most. Note that it was called `property` in earlier
-versions (pre 1.6) of ScalaCheck. `property` is now a deprecated method, since
-`forAll` is a much better name.
+the one you will use the most.
 
     scala> import org.scalacheck.Prop.forAll
 
