@@ -579,9 +579,9 @@ tests, it reports a property as passed.
 The `check` method looks like this:
 43bbc1d6b666fa6482659729769855fd
 
-`Test.Params` is a class that encapsulates testing parameters such as the
+`Test.Parameters` is a trait that encapsulates testing parameters such as the
 number of times a property should be tested, the size bounds of the test data,
-and how many times ScalaCheck should try if it fails to generate arguments. You there are also field for callbacks in the `Params` record, if you need to get feedback from the test runner programmatically.
+and how many times ScalaCheck should try if it fails to generate arguments. There are also field for callbacks in the `Parameters` record, if you need to get feedback from the test runner programmatically.
 
 The `check` method returns an instance of `Test.Result` which encapsulates
 the result and some statistics of the property test. `Test.Result.status` is of
@@ -626,12 +626,12 @@ list of possible arguments:
     ^
     
     Available options:
-      -maxSize, -x: Maximum data generation size
-      -maxDiscardedTests, -d: Number of tests that can be discarded before ScalaCheck stops testing a property
-      -verbosity, -v: Verbosity level
       -workers, -w: Number of threads to execute in parallel for testing
-      -minSuccessfulTests, -s: Number of tests that must succeed in order to pass a property
       -minSize, -n: Minimum data generation size
+      -verbosity, -v: Verbosity level
+      -minSuccessfulTests, -s: Number of tests that must succeed in order to pass a property
+      -maxDiscardRatio, -r: The maximum ratio between discarded and succeeded tests allowed before ScalaCheck stops testing a property. At least minSuccessfulTests will always be tested, though.
+      -maxSize, -x: Maximum data generation size
 
 These command line arguments can also be used in SBT to tweak ScalaCheck's
 testing parameters when you run ScalaCheck tests through SBT. See SBT's
