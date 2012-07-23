@@ -160,7 +160,7 @@ holds and vice versa.
 Often you want to specify several related properties, perhaps for all methods
 in a class. ScalaCheck provides a simple way of doing this, through the
 `Properties` trait. Look at the following specifications of some of the
-methods in the `java.util.String` class:
+methods in the `java.lang.String` class:
 
     import org.scalacheck._
 
