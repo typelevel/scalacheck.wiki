@@ -491,7 +491,7 @@ properties like this:
     val propMergeTree = forAll( (t1: Tree[Int], t2: Tree[Int]) =>
       t1.size + t2.size == t1.merge(t2).size
 
-*Collecting Generated Test Data*
+**Collecting Generated Test Data**
 
 It is possible to collect statistics about what kind of test data that has been
 generated during property evaluation. This is useful if you want to inspect the
@@ -577,7 +577,8 @@ If it doesn't manage to find a failing test case after a certain number of
 tests, it reports a property as passed.
 
 The `check` method looks like this:
-43bbc1d6b666fa6482659729769855fd
+
+    def check(params: Test.Parameters, p: Prop): Test.Result
 
 `Test.Parameters` is a trait that encapsulates testing parameters such as the
 number of times a property should be tested, the size bounds of the test data,
