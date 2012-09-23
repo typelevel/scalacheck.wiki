@@ -406,7 +406,7 @@ as lists and arrays. They take another generator as argument, that is
 responsible for generating the individual items. You can use it in the
 following way:
 
-    val genIntList      = Gen.containerOf[List,Int](Gen.oneOf(1, 3, 5)
+    val genIntList      = Gen.containerOf[List,Int](Gen.oneOf(1, 3, 5))
 
     val genStringStream = Gen.containerOf[Stream,String](Gen.alphaStr)
 
