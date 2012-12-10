@@ -679,7 +679,7 @@ given a simple test case that causes the failure.
 
 Just as you can define implicit `Arbitrary` generators for your own types, you
 can also define default shrinking methods. This is done by defining an implicit
-method that returns a `Shrink[T](T]`.)` instance. This is done by using the
+method that returns a `Shrink[T]` instance. This is done by using the
 `Shrink(...)` factory method, which as its only parameter takes a function and
 returns an instance of `Shrink[T]`. In turn, the function should take a value
 of the given type `T`, and return a `Stream` of shrank variants of the given
