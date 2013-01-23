@@ -651,11 +651,11 @@ is of course not true, but we want to see the test case minimisation in action!
     import org.scalacheck.Arbitrary.arbitrary
     import org.scalacheck.Prop.{forAll, forAllNoShrink}
 
-    val p1 = forAllNoShrink(arbitrary[List[Int]])(l => l == l.removeDuplicates)
+    val p1 = forAllNoShrink(arbitrary[List[Int]])(l => l == l.distinct)
 
-    val p2 = forAll(arbitrary[List[Int]])(l => l == l.removeDuplicates)
+    val p2 = forAll(arbitrary[List[Int]])(l => l == l.distinct)
 
-    val p3 = forAll( (l: List[Int]) => l == l.removeDuplicates )
+    val p3 = forAll( (l: List[Int]) => l == l.distinct )
 
 Now, run the tests:
 
