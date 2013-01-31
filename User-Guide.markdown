@@ -801,7 +801,7 @@ should be used:
       // a command runs. Sometimes you maybe want to adjust the distribution of
       // your command generator according to the state, or do other calculations
       // based on the state.
-      def genCommand(s: State): Gen[Command] = Gen.oneOf(Inc, Dec)
+      def genCommand(s: State): Gen[Command] = Gen.oneOf(Inc, Dec, Get)
 
     }
 
