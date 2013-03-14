@@ -346,7 +346,7 @@ It is very simple to generate random instances of case classes in ScalaCheck.
 Consider the following example where a binary integer tree is generated:
 
     sealed abstract class Tree
-    case class Node(left: Tree, rigt: Tree, v: Int) extends Tree
+    case class Node(left: Tree, right: Tree, v: Int) extends Tree
     case object Leaf extends Tree
 
     import org.scalacheck._
