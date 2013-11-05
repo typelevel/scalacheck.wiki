@@ -101,7 +101,7 @@ that should be used, and not rely on a default generator for the given type.
 Sometimes, a specification takes the form of an implication. In ScalaCheck,
 you can use the implication operator `==>`:
 
-    import org.scalacheck.Prop._
+    import org.scalacheck.Prop.{forAll, BooleanOperators}
 
     val propMakeList = forAll { n: Int =>
       (n >= 0 && n < 10000) ==> (List.make(n, "").length == n)
@@ -115,7 +115,7 @@ fulfill, ScalaCheck might not find enough passing test cases to state that the
 property holds. In the following trivial example, all cases where `n` is
 non-zero will be thrown away:
 
-    scala> import org.scalacheck.Prop._
+    scala> import org.scalacheck.Prop.{forAll, BooleanOperators}
 
     scala> val propTrivial = forAll( (n: Int) => (n == 0) ==> (n == 0) )
 
@@ -221,6 +221,8 @@ cases, you can label the different parts of the property, so ScalaCheck can
 tell you exactly what part is failing. Look at the following example, where
 the different conditions of the property have been labeled differently:
 
+    import org.scalacheck.Prop.{forAll, BooleanOperators}
+
     val complexProp = forAll { (m: Int, n: Int) =>
       val res = myMagicFunction(n, m)
       (res >= m)    :| "result > #1" &&
@@ -242,6 +244,8 @@ check the property:
 
 It is also possible to write the label before the conditions like this:
 
+    import org.scalacheck.Prop.{forAll, BooleanOperators}
+
     val complexProp = forAll { (m: Int, n: Int) =>
       val res = myMagicFunction(n, m)
       ("result > #1"    |: res >= m) &&
@@ -255,6 +259,8 @@ why a property fails. ScalaCheck always presents the generated property
 arguments (`ARG_0`, `ARG_1`, etc), but sometimes you need to quickly see
 the value of an intermediate calculation. See the following example, which
 tries to specify multiplication in a somewhat naive way:
+
+    import org.scalacheck.Prop.{forAll, BooleanOperators}
 
     val propMul = forAll { (n: Int, m: Int) =>
       val res = n*m
