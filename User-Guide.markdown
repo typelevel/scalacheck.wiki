@@ -402,7 +402,7 @@ Conditional generators works just like conditional properties, in the sense
 that if the condition is too hard, ScalaCheck might not be able to generate
 enough values, and it might report a property test as undecided. The
 `smallEvenInteger` definition is probably OK, since it will only throw away
-half of the generated numbers, but one have to be careful when using the
+half of the generated numbers, but one has to be careful when using the
 `suchThat` operator.
 
 **Generating Containers**
