@@ -505,7 +505,7 @@ test case distribution, and make sure your property tests all different kinds
 of cases, not just trivial ones.
 
 For example, you might have a method that operates on lists, and which behaves
-behaves differently if the list is sorted or not. Then it is crucial to know if
+differently if the list is sorted or not. Then it is crucial to know if
 ScalaCheck tests the method with both sorted and unsorted lists. Let us first
 define an `ordered` method to help us state the property.
 
