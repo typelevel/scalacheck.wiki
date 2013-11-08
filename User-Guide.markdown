@@ -571,7 +571,7 @@ reasonable.
 
 ### Test Execution
 
-As we've seen, we can test or properties or property collections by using the
+As we've seen, we can test properties or property collections by using the
 `check` method. In fact, the `check` method is just a convenient way of running
 `org.scalacheck.Test.check` (or `Test.checkProperties`, for property
 collections).
