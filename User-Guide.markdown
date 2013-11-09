@@ -31,7 +31,7 @@ Check the property!
 
 OK, that seemed alright. Now define another property.
 
-    scala> val propSqrt = forAll { (n: Int) => scala.Math.sqrt(n*n) == n }
+    scala> val propSqrt = forAll { (n: Int) => scala.math.sqrt(n*n) == n }
 
 Check it!
 
