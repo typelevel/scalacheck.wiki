@@ -481,7 +481,7 @@ generator `arbitrary[T]`.
 
         def genInternal(sz: Int): Gen[Tree[T]] = for {
           n <- Gen.choose(sz/3, sz/2)
-          c <- Gen.vectorOf(n, sizedTree(sz/2))
+          c <- Gen.listOfN(n, sizedTree(sz/2))
         } yield Internal(c)
 
         def sizedTree(sz: Int) =
