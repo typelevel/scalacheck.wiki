@@ -387,7 +387,7 @@ parameter in your own generator, you can use the `Gen.sized` method:
     }
 
 The `matrix` generator will use a given generator and create a matrix which
-side is based on the generator size parameter. It uses the `Gen.vectorOf` which
+side is based on the generator size parameter. It uses the `Gen.listOfN` which
 creates a sequence of given length filled with values obtained from the given
 generator.
 
