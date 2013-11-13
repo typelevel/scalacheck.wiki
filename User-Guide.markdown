@@ -296,9 +296,9 @@ Generators are responsible for generating test data in ScalaCheck, and are
 represented by the `org.scalacheck.Gen` class. You need to know how to use this
 class if you want ScalaCheck to generate data of types that are not supported
 by default, or if you want to use the `forAll` method mentioned above, to state
-properties about a specific subset of a type. In the `Gen` object, there exists
+properties about a specific subset of a type. In the `Gen` object, there are
 several methods for creating new and modifying existing generators. We will
-show how to use some of them in this sections. For a more complete reference of
+show how to use some of them in this section. For a more complete reference of
 what is available, please see the API scaladoc.
 
 A generator can be seen simply as a function that takes some generation
