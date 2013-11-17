@@ -260,7 +260,7 @@ arguments (`ARG_0`, `ARG_1`, etc), but sometimes you need to quickly see
 the value of an intermediate calculation. See the following example, which
 tries to specify multiplication in a somewhat naive way:
 
-    import org.scalacheck.Prop.{forAll, BooleanOperators}
+    import org.scalacheck.Prop.{forAll, BooleanOperators, all}
 
     val propMul = forAll { (n: Int, m: Int) =>
       val res = n*m
