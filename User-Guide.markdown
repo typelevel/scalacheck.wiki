@@ -10,9 +10,9 @@ any missed cases.
 ## A quick example
 
 Fire up the Scala interpreter, with ScalaCheck in the classpath.
-
+```bash
     $ scala -cp scalacheck.jar
-
+```
 Import the `forAll` method, which creates universally quantified properties. We
 will dig into the different property methods later on, but `forAll` is probably
 the one you will use the most.
@@ -66,7 +66,7 @@ This will be described in a later section.
 
 Here are some examples of properties defined with help of the
 `org.scalacheck.Prop.forAll` method.
-
+```scala
     import org.scalacheck.Prop.forAll
 
     val propReverseList = forAll { l: List[String] => l.reverse.reverse == l }
@@ -74,20 +74,20 @@ Here are some examples of properties defined with help of the
     val propConcatString = forAll { (s1: String, s2: String) =>
       (s1 + s2).endsWith(s2)
     }
-
+```
 When you run `check` on the properties, ScalaCheck generates random
 instances of the function parameters and evaluates the results, reporting any
 failing cases.
 
 You can also give `forAll` a specific data generator. See the following
 example:
-
+```scala
     import org.scalacheck._
 
     val smallInteger = Gen.choose(0,100)
 
     val propSmallInteger = Prop.forAll(smallInteger)(n => n >= 0 && n <= 100)
-
+```
 `smallInteger` defines a *generator* that generates integers between 0 and 100,
 inclusively. Generators will be described closer in a later section.
 `propSmallInteger` simply specifies that each integer generated should be in
@@ -100,13 +100,13 @@ that should be used, and not rely on a default generator for the given type.
 
 Sometimes, a specification takes the form of an implication. In ScalaCheck,
 you can use the implication operator `==>`:
-
+```scala
     import org.scalacheck.Prop.{forAll, BooleanOperators}
 
     val propMakeList = forAll { n: Int =>
       (n >= 0 && n < 10000) ==> (List.make(n, "").length == n)
     }
-
+```
 Now ScalaCheck will only care for the cases when `n` is not negative. We
 also filter out large numbers, since we don't want to generate huge lists.
 
@@ -135,7 +135,7 @@ will be described in more detail.
 **Combining Properties**
 
 A third way of creating properties, is to combine existing properties into new ones.
-
+```scala
     val p1 = forAll(...)
 
     val p2 = forAll(...)
@@ -149,7 +149,7 @@ A third way of creating properties, is to combine existing properties into new o
     val p6 = all(p1, p2) // same as p1 && p2
 
     val p7 = atLeastOne(p1, p2) // same as p1 || p2
-
+```
 Here, `p3` will hold if and only if both `p1` and `p2` hold, `p4` will hold if
 either `p1` or `p2` holds, and `p5` will hold if `p1` holds exactly when `p2`
 holds and vice versa.
@@ -161,7 +161,7 @@ Often you want to specify several related properties, perhaps for all methods
 in a class. ScalaCheck provides a simple way of doing this, through the
 `Properties` trait. Look at the following specifications of some of the
 methods in the `java.lang.String` class:
-
+```scala
     import org.scalacheck._
 
     object StringSpecification extends Properties("String") {
@@ -183,7 +183,7 @@ methods in the `java.lang.String` class:
         (a+b+c).substring(a.length, a.length+b.length) == b
       }
     }
-
+```
 The `Properties` class contains a `main` method that can be used for simple
 execution of the property tests. Compile and run the tests in the
 following way:
@@ -206,13 +206,13 @@ There is a `Properties.include` method you can use if you want to
 group several different property collections into a single one. You
 could for example create one property collection for your application
 that consists of all the property collections of your individual classes:
-
+```scala
     object MyAppSpecification extends Properties("MyApp") {
       include(StringSpecification)
       include(...)
       include(...)
     }
-
+```
 **Labeling Properties**
 
 Sometimes it can be difficult to decide exactly what is wrong when a property
@@ -220,7 +220,7 @@ fails, especially if the property is complex, with many conditions. In such
 cases, you can label the different parts of the property, so ScalaCheck can
 tell you exactly what part is failing. Look at the following example, where
 the different conditions of the property have been labeled differently:
-
+```scala
     import org.scalacheck.Prop.{forAll, BooleanOperators}
 
     val complexProp = forAll { (m: Int, n: Int) =>
@@ -229,7 +229,7 @@ the different conditions of the property have been labeled differently:
       (res >= n)    :| "result > #2" &&
       (res < m + n) :| "result not sum"
     }
-
+```
 We can see the label if we define `myMagicFunction` incorrectly and then
 check the property:
 
@@ -243,7 +243,7 @@ check the property:
     > ARG_1: "0"
 
 It is also possible to write the label before the conditions like this:
-
+```scala
     import org.scalacheck.Prop.{forAll, BooleanOperators}
 
     val complexProp = forAll { (m: Int, n: Int) =>
@@ -252,14 +252,14 @@ It is also possible to write the label before the conditions like this:
       ("result > #2"    |: res >= n) &&
       ("result not sum" |: res < m + n)
     }
-
+```
 The labeling operator can also be used to inspect intermediate values
 used in the properties, which can be very useful when trying to understand
 why a property fails. ScalaCheck always presents the generated property
 arguments (`ARG_0`, `ARG_1`, etc), but sometimes you need to quickly see
 the value of an intermediate calculation. See the following example, which
 tries to specify multiplication in a somewhat naive way:
-
+```scala
     import org.scalacheck.Prop.{forAll, BooleanOperators, all}
 
     val propMul = forAll { (n: Int, m: Int) =>
@@ -271,7 +271,7 @@ tries to specify multiplication in a somewhat naive way:
         "lt2"  |: res > n
       )
     }
-
+```
 Here we have four different conditions, each with its own label. Instead
 of using the `&&` operator the conditions are combined in an equivalent
 way by using the `Prop.all` method. The implication operators are used to
@@ -315,25 +315,25 @@ generator combinators that exist in the `org.scalacheck.Gen` module. These can
 be combined using a for-comprehension. Suppose you need a generator which
 generates a tuple that contains two random integer values, one of them being at
 least twice as big as the other. The following definition does this:
-
+```scala
     val myGen = for {
       n <- Gen.choose(10,20)
       m <- Gen.choose(2*n, 500)
     } yield (n,m)
-
+```
 You can create generators that picks one value out of a selection of values.
 The following generator generates a vowel:
-
+```scala
     val vowel = Gen.oneOf('A', 'E', 'I', 'O', 'U', 'Y')
 
     val vowel: Gen[Char] = 'A' | 'E' | 'I' | 'O' | 'U' | 'Y'
-
+```
 The `oneOf` method creates a generator that randomly picks one of its
 parameters each time it generates a value. You can also use the `|` operator of the `Gen` class to achieve the same thing. Notice that plain values are implicitly converted to generators (which always generates that value) if needed.
 
 The distribution is uniform, but if
 you want to control it you can use the `frequency` combinator:
-
+```scala
     val vowel = Gen.frequency(
       (3, 'A'),
       (4, 'E'),
@@ -342,7 +342,7 @@ you want to control it you can use the `frequency` combinator:
       (1, 'U'),
       (1, 'Y')
     )
-
+```
 Now, the `vowel` generator will generate E:s more often than Y:s. Roughly, 4/14
 of the values generated will be E:s, and 1/14 of them will be Y:s.
 
@@ -350,7 +350,7 @@ of the values generated will be E:s, and 1/14 of them will be Y:s.
 
 It is very simple to generate random instances of case classes in ScalaCheck.
 Consider the following example where a binary integer tree is generated:
-
+```scala
     sealed abstract class Tree
     case class Node(left: Tree, right: Tree, v: Int) extends Tree
     case object Leaf extends Tree
@@ -368,7 +368,7 @@ Consider the following example where a binary integer tree is generated:
     } yield Node(left, right, v)
 
     def genTree: Gen[Tree] = oneOf(genLeaf, genNode)
-
+```
 We can now generate a sample tree:
 
     scala> genTree.sample
@@ -380,12 +380,12 @@ When ScalaCheck uses a generator to generate a value, it feeds it with some
 parameters. One of the parameters the generator is given, is a *size* value,
 which some generators use to generate their values. If you want to use the size
 parameter in your own generator, you can use the `Gen.sized` method:
-
+```scala
     def matrix[T](g: Gen[T]): Gen[Seq[Seq[T]]] = Gen.sized { size =>
       val side = scala.math.sqrt(size).asInstanceOf[Int]
       Gen.listOfN(side, Gen.listOfN(side, g))
     }
-
+```
 The `matrix` generator will use a given generator and create a matrix which
 side is based on the generator size parameter. It uses the `Gen.listOfN` which
 creates a sequence of given length filled with values obtained from the given
@@ -395,9 +395,9 @@ generator.
 
 Conditional generators can be defined using `Gen.suchThat` in the following
 way:
-
+```scala
     val smallEvenInteger = Gen.choose(0,200) suchThat (_ % 2 == 0)
-
+```
 Conditional generators works just like conditional properties, in the sense
 that if the condition is too hard, ScalaCheck might not be able to generate
 enough values, and it might report a property test as undecided. The
@@ -411,13 +411,13 @@ There is a special generator, `Gen.containerOf`, that generates containers such
 as lists and arrays. They take another generator as argument, that is
 responsible for generating the individual items. You can use it in the
 following way:
-
+```scala
     val genIntList      = Gen.containerOf[List,Int](Gen.oneOf(1, 3, 5))
 
     val genStringStream = Gen.containerOf[Stream,String](Gen.alphaStr)
 
     val genBoolArray    = Gen.containerOf[Array,Boolean](true)
-
+```
 By default, ScalaCheck supports generation of `List`, `Stream`, `Set`, `Array`,
 and `ArrayList` (from `java.util`). You can add support for additional
 containers by adding implicit `Buildable` instances. See `Buildable.scala` for
@@ -430,13 +430,13 @@ There is also `Gen.containerOf1` for generating non-empty containers, and
 
 There is a special generator, `org.scalacheck.Arbitrary.arbitrary`, which
 generates arbitrary values of any supported type.
-
+```scala
     val evenInteger = Arbitrary.arbitrary[Int] suchThat (_ % 2 == 0)
 
     val squares = for {
       xs <- Arbitrary.arbitrary[List[Int]]
     } yield xs.map(x => x*x)
-
+```
 The `arbitrary` generator is the generator used by ScalaCheck when it generates
 values for property parameters. Most of the times, you have to supply the type
 of the value to `arbitrary`, like above, since Scala often can't infer the type
@@ -445,9 +445,9 @@ automatically. You can use `arbitrary` for any type that has an implicit
 common types, but it is also possible to define your own implicit `Arbitrary`
 instances for unsupported types. See the following implicit `Arbitrary`
 definition for booleans, that comes from the ScalaCheck implementation.
-
+```scala
     implicit lazy val arbBool: Arbitrary[Boolean] = Arbitrary(oneOf(true, false))
-
+```
 To get support for your own type `T` you need to define an implicit `def` or
 `val` of type `Arbitrary[T]`. Use the factory method `Arbitrary(...)` to create
 the `Arbitrary` instance. This method takes one parameter of type `Gen[T]` and
@@ -455,7 +455,7 @@ returns an instance of `Arbitrary[T]`.
 
 Now, lets say you have a custom type `Tree[T]` that you want to use as a
 parameter in your properties:
-
+```scala
     abstract sealed class Tree[T] {
       def merge(t: Tree[T]) = Internal(List(this, t))
 
@@ -468,13 +468,13 @@ parameter in your properties:
     case class Internal[T](children: Seq[Tree[T]]) extends Tree[T]
 
     case class Leaf[T](elem: T) extends Tree[T]
-
+```
 
 When you specify an implicit generator for your type `Tree[T]`, you also have
 to assume that there exists a implicit generator for the type `T`. You do this
 by specifying an implicit parameter of type `Arbitrary[T]`, so you can use the
 generator `arbitrary[T]`.
-
+```scala
     implicit def arbTree[T](implicit a: Arbitrary[T]): Arbitrary[Tree[T]] =
       Arbitrary {
         val genLeaf = for(e <- Arbitrary.arbitrary[T]) yield Leaf(e)
@@ -490,13 +490,13 @@ generator `arbitrary[T]`.
 
         Gen.sized(sz => sizedTree(sz))
       }
-
+```
 As long as the implicit `arbTree` function is in scope, you can now write
 properties like this:
-
+```scala
     val propMergeTree = forAll( (t1: Tree[Int], t2: Tree[Int]) =>
       t1.size + t2.size == t1.merge(t2).size
-
+```
 **Collecting Generated Test Data**
 
 It is possible to collect statistics about what kind of test data that has been
@@ -508,14 +508,14 @@ For example, you might have a method that operates on lists, and which behaves
 differently if the list is sorted or not. Then it is crucial to know if
 ScalaCheck tests the method with both sorted and unsorted lists. Let us first
 define an `ordered` method to help us state the property.
-
+```scala
     def ordered(l: List[Int]) = l == l.sort(_ > _)
-
+```
 Now state the property, using `Prop.classify` to collect interesting
 information on the generated data. The property itself is not very exciting in
 this example, we just state that a double reverse should return the original
 list.
-
+```scala
     import org.scalacheck.Prop._
 
     val myProp = forAll { l: List[Int] =>
@@ -525,7 +525,7 @@ list.
         }
       }
     }
-
+```
 Check the property, and watch the statistics printed by ScalaCheck:
 
     scala> myProp.check
@@ -583,9 +583,9 @@ If it doesn't manage to find a failing test case after a certain number of
 tests, it reports a property as passed.
 
 The `check` method looks like this:
-
+```scala
     def check(params: Test.Parameters, p: Prop): Test.Result
-
+```
 `Test.Parameters` is a trait that encapsulates testing parameters such as the
 number of times a property should be tested, the size bounds of the test data,
 and how many times ScalaCheck should try if it fails to generate arguments. There are also field for callbacks in the `Parameters` record, if you need to get feedback from the test runner programmatically.
@@ -593,7 +593,7 @@ and how many times ScalaCheck should try if it fails to generate arguments. Ther
 The `check` method returns an instance of `Test.Result` which encapsulates
 the result and some statistics of the property test. `Test.Result.status` is of
 the type `Test.Status` and can have the following values:
-
+```scala
       /** ScalaCheck found enough cases for which the property holds, so the
        *  property is considered correct. (It is not proved correct, though). */
       case object Passed extends Status
@@ -616,7 +616,7 @@ the type `Test.Status` and can have the following values:
       /** An exception was raised when trying to generate concrete arguments
        *  for evaluating the property. */
       sealed case class GenException(e: Throwable) extends Status
-
+```
 The `checkProperties` returns test statistics for each property in the tested
 property collection, as a list. See the API documentation for more details.
 
@@ -653,7 +653,7 @@ reported. This is done automatically when you use the `Prop.property` and
 `Prop.forAllNoShrink`. Let's look at the difference between these methods, by
 specifying a property that says that no list has duplicate elements in it. This
 is of course not true, but we want to see the test case minimisation in action!
-
+```scala
     import org.scalacheck.Arbitrary.arbitrary
     import org.scalacheck.Prop.{forAll, forAllNoShrink}
 
@@ -662,7 +662,7 @@ is of course not true, but we want to see the test case minimisation in action!
     val p2 = forAll(arbitrary[List[Int]])(l => l == l.distinct)
 
     val p3 = forAll( (l: List[Int]) => l == l.distinct )
-
+```
 Now, run the tests:
 
     scala> p1.check
@@ -691,14 +691,14 @@ returns an instance of `Shrink[T]`. In turn, the function should take a value
 of the given type `T`, and return a `Stream` of shrank variants of the given
 value. As an example, look at the implicit `Shrink` instance for a tuple as it
 is defined in ScalaCheck:
-
+```scala
     /** Shrink instance of 2-tuple */
     implicit def shrinkTuple2[T1,T2](implicit s1: Shrink[T1], s2: Shrink[T2]
     ): Shrink[(T1,T2)] = Shrink { case (t1,t2) =>
       (for(x1 <- shrink(t1)) yield (x1, t2)) append
       (for(x2 <- shrink(t2)) yield (t1, x2))
     }
-
+```
 When implementing a shrinking method, one has to be careful to only returned
 *smaller* variants of the value, since the shrinking algorithm otherwise could
 loop. ScalaCheck has implicit shrinking methods commons types such as integers
@@ -726,7 +726,7 @@ used just as ordinary ScalaCheck properties, and tested with the
 `org.scalacheck.Test` module.
 
 Let us now assume we want to test the following trivial counter class:
-
+```scala
     class Counter {
       private var n = 0
       def inc = n += 1
@@ -734,11 +734,11 @@ Let us now assume we want to test the following trivial counter class:
       def get = n
       def reset = n = 0
     }
-
+```
 We specify the counter's commands by extending the `org.scalacheck.Commands`
 trait. See the comments in the code below for explanations on how `Commands`
 should be used:
-
+```scala
     object CounterSpecification extends Commands {
 
       // This is our system under test. All commands run against this instance.
@@ -810,7 +810,7 @@ should be used:
       def genCommand(s: State): Gen[Command] = Gen.oneOf(Inc, Dec, Get)
 
     }
-
+```
 Now we can test our `Counter` implementation. The `Commands` trait extends
 the `Prop` type, so we can use `CounterSpecification` just like a simple
 property.
@@ -819,7 +819,7 @@ property.
     + OK, passed 100 tests.
 
 OK, our implementation seems to work. But let us introduce a bug:
-
+```scala
     class Counter {
       private var n = 0
       def inc = n += 1
@@ -827,7 +827,7 @@ OK, our implementation seems to work. But let us introduce a bug:
       def get = n
       def reset = n = 0
     }
-
+```
 Lets test it again:
 
     scala> CounterSpecification.check
