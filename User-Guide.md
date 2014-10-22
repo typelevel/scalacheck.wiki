@@ -471,7 +471,7 @@ parameter in your properties:
 ```
 
 When you specify an implicit generator for your type `Tree[T]`, you also have
-to assume that there exists a implicit generator for the type `T`. You do this
+to assume that there exists an implicit generator for the type `T`. You do this
 by specifying an implicit parameter of type `Arbitrary[T]`, so you can use the
 generator `arbitrary[T]`.
 ```scala
