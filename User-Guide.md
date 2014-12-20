@@ -359,7 +359,7 @@ Consider the following example where a binary integer tree is generated:
     import Gen._
     import Arbitrary.arbitrary
 
-    val genLeaf = value(Leaf)
+    val genLeaf = const(Leaf)
 
     val genNode = for {
       v <- arbitrary[Int]
