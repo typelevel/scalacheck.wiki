@@ -699,9 +699,9 @@ is defined in ScalaCheck:
       (for(x2 <- shrink(t2)) yield (t1, x2))
     }
 ```
-When implementing a shrinking method, one has to be careful to only returned
+When implementing a shrinking method, one has to be careful to only return
 *smaller* variants of the value, since the shrinking algorithm otherwise could
-loop. ScalaCheck has implicit shrinking methods commons types such as integers
+loop. ScalaCheck has implicit shrinking methods for common types such as integers
 and lists.
 
 ### Stateful Testing
