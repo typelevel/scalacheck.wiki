@@ -764,7 +764,7 @@ should be used:
       // A command can also define a precondition that states how the current
       // abstract state must look if the command should be allowed to run.
       // Finally, we can also define a postcondition which verifies that the
-      // system under test is in a correct state after the command exectution.
+      // system under test is in a correct state after the command execution.
 
       case object Inc extends Command {
         def run(s: State) = counter.inc
