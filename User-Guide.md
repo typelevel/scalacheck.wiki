@@ -423,7 +423,7 @@ and `ArrayList` (from `java.util`). You can add support for additional
 containers by adding implicit `Buildable` instances. See `Buildable.scala` for
 examples.
 
-There is also `Gen.containerOf1` for generating non-empty containers, and
+There is also `Gen.nonEmptyContainerOf` for generating non-empty containers, and
 `Gen.containerOfN` for generating containers of a given size.
 
 **The `arbitrary` Generator**
