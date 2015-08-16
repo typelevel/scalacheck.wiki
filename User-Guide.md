@@ -329,7 +329,7 @@ The following generator generates a vowel:
     val vowel: Gen[Char] = 'A' | 'E' | 'I' | 'O' | 'U' | 'Y'
 ```
 The `oneOf` method creates a generator that randomly picks one of its
-parameters each time it generates a value. You can also use the `|` operator of the `Gen` class to achieve the same thing. Notice that plain values are implicitly converted to generators (which always generates that value) if needed.
+parameters each time it generates a value. You can also use the `|` operator of the `Gen` class to achieve the same thing. Notice that plain values are implicitly converted to generators (which always generates that value) if needed. (Note: starting with version 1.11.0, the `Gen` class doesn't contain the `|` method anymore)
 
 The distribution is uniform, but if
 you want to control it you can use the `frequency` combinator:
