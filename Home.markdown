@@ -1,3 +1,3 @@
-Welcome to the scalacheck wiki!
+Welcome to the ScalaCheck wiki!
 
-See the [User Guide](https://github.com/rickynils/scalacheck/wiki/User-Guide)
+See the [User Guide](https://github.com/rickynils/scalacheck/blob/master/doc/UserGuide.md)
